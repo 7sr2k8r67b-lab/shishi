@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>拾石 · 每日七问复盘</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paper: '#F7F6F2',
+                        card: '#FFFFFF',
+                        ink: '#2C2C2A',
+                        muted: '#7A7872',
+                        sage: '#7A9386',
+                        sageDark: '#5B7065',
+                        sageLight: '#EEF2F0',
+                        dustyBlue: '#6B8299',
+                        dustyBlueDark: '#52677C',
+                        dustyBlueLight: '#EDF2F6',
+                        terracotta: '#B87D56',
+                        terracottaLight: '#FAF2ED',
+                        line: '#EAE7E0'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'Songti SC', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .phone-shell {
+            box-shadow: 0 24px 60px -12px rgba(44, 44, 42, 0.18), 0 0 0 1px rgba(44, 44, 42, 0.08);
+        }
+
+        @media (max-width: 480px) {
+            .phone-shell {
+                width: 100vw !important;
+                height: 100vh !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+            }
+            .outer-wrapper {
+                padding: 0 !important;
+            }
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, 10px); }
+            15% { opacity: 1; transform: translate(-50%, 0); }
+            85% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -8px); }
+        }
+        .toast-animate {
+            animation: fadeInOut 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideDownFade {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .calib-panel-enter {
+            animation: slideDownFade 0.22s ease-out forwards;
+        }
+
+        textarea {
+            resize: none;
+            overflow-y: hidden;
+            line-height: 1.65;
+        }
+    </style>
+</head>
+<body class="bg-[#E6E4DD] text-ink font-sans antialiased selection:bg-terracottaLight selection:text-terracotta">
+
+    <div class="outer-wrapper min-h-screen w-full flex flex-col items-center justify-center py-6 px-4">
+        
+        <div class="hidden sm:flex items-center gap-2.5 mb-4 text-xs text-muted bg-white/80 backdrop-blur-sm px-4 py-2 rounded-full border border-line">
+            <span class="inline-block w-2 h-2 rounded-full bg-dustyBlue"></span>
+            <span>拾石复盘 · 已开启<strong>输入即自动保存</strong>与<strong>完整 JSON 备份恢复</strong></span>
+        </div>
+
+        <div id="phone-viewport" class="phone-shell relative w-[390px] h-[844px] bg-paper rounded-[44px] overflow-hidden flex flex-col">
+            
+            <!-- 1. 顶部导航栏 -->
+            <header class="shrink-0 bg-paper/95 backdrop-blur-md z-20 border-b border-line/70 pt-2">
+                <div class="h-12 px-4 flex items-center justify-between relative">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-sageDark text-white font-serif text-xs font-bold flex items-center justify-center shadow-2xs">石</span>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h1 class="text-[15px] font-bold tracking-tight text-ink leading-none">拾石 · 每日七问</h1>
+                                <span id="autosave-indicator" class="text-[10px] text-sageDark bg-sageLight/80 px-1.5 py-0.5 rounded font-medium">已同步本地</span>
+                            </div>
+                            <p class="text-[10px] text-muted mt-0.5 leading-none">道痕七层剥离复盘法</p>
+                        </div>
+                    </div>
+
+                    <!-- 右侧快捷备份与胶囊按钮 -->
+                    <div class="flex items-center h-8 rounded-full bg-white/90 border border-line px-2.5 gap-2 shadow-2xs">
+                        <button type="button" onclick="openBackupModal()" class="text-[11px] font-semibold text-sageDark hover:opacity-75 transition flex items-center gap-1" title="导入或导出完整备份">
+                            <span>💾 备份/恢复</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 2. 主内容滚动区 -->
+            <main id="main-scroll-area" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+                
+                <!-- ==================== TAB 1: 每日七问 ==================== -->
+                <section id="tab-daily" class="px-4 pt-3 space-y-3.5">
+                    
+                    <!-- 日期切换卡片 -->
+                    <div class="bg-card rounded-2xl p-3.5 border border-line/80 shadow-2xs">
+                        <div class="flex items-center justify-between">
+                            <button type="button" onclick="shiftDate(-1)" class="w-8 h-8 rounded-full bg-paper flex items-center justify-center text-ink active:scale-95 transition" title="前一天">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+                            
+                            <div class="text-center">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <span id="current-date-display" class="font-serif text-[20px] font-bold text-ink tracking-wide">12.14</span>
+                                    <span id="current-date-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-sageLight text-sageDark font-medium">今天</span>
+                                </div>
+                                <p id="current-date-sub" class="text-[11px] text-muted mt-0.5">2026年12月14日 · 星期一</p>
+                            </div>
+
+                            <button type="button" onclick="shiftDate(1)" class="w-8 h-8 rounded-full bg-paper flex items-center justify-center text-ink active:scale-95 transition" title="后一天">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+
+                        <!-- 已归档状态操作条 -->
+                        <div id="daily-archived-bar" class="hidden mt-2.5 pt-2.5 border-t border-line/60 flex items-center justify-between text-[11.5px]">
+                            <span class="text-terracotta font-medium flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span>
+                                <span>当前日期已自动归档</span>
+                            </span>
+                            <button type="button" onclick="promptDeleteEntry(selectedDate)" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200/80 font-medium active:scale-95 transition flex items-center gap-1">
+                                <span>🗑️ 删除当日归档</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 写前仪式提示条 -->
+                    <div class="flex items-center justify-between gap-2 bg-dustyBlueLight/85 border border-dustyBlue/25 rounded-xl px-3 py-2 text-[11.5px]">
+                        <span class="text-dustyBlueDark font-medium">输入即自动保存 · 先跑步/洗澡再捞石头</span>
+                        <button type="button" id="fill-draft-btn" onclick="fillTestDraft()" class="shrink-0 px-2.5 py-1 rounded-lg bg-white text-dustyBlueDark font-semibold border border-dustyBlue/30 shadow-2xs active:scale-95 transition">
+                            ✨ 填入草稿试校准
+                        </button>
+                    </div>
+
+                    <!-- 完成进度微提示 -->
+                    <div class="flex items-center justify-between px-1 text-[11.5px] text-muted">
+                        <span>点击每栏右上角 <strong class="text-dustyBlueDark">「✨ AI 校准」</strong> 剥离主观情绪</span>
+                        <span id="daily-progress-text" class="font-medium text-sageDark">已填 0/7 问</span>
+                    </div>
+
+                    <!-- 七问表单容器 -->
+                    <div id="seven-questions-container" class="space-y-3"></div>
+
+                    <!-- 全篇七层逻辑总检 结果展示区 -->
+                    <div id="holistic-audit-box" class="hidden rounded-2xl bg-dustyBlueLight/70 border border-dustyBlue/30 p-4 space-y-2.5 calib-panel-enter">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[13px] font-bold text-dustyBlueDark flex items-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>道痕七层逻辑贯通总检报告</span>
+                            </span>
+                            <button type="button" onclick="hideEl('holistic-audit-box')" class="text-[11px] text-muted hover:text-ink">收起</button>
+                        </div>
+                        <div id="holistic-audit-content" class="text-[12.5px] text-ink leading-relaxed space-y-1.5"></div>
+                    </div>
+
+                    <!-- 底部双主操作按钮 -->
+                    <div class="pt-1 pb-3 space-y-2">
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" onclick="runHolisticAudit()" id="btn-holistic-audit" class="shrink-0 px-3.5 py-3.5 rounded-2xl bg-dustyBlueLight text-dustyBlueDark border border-dustyBlue/30 font-semibold text-[13px] active:scale-[0.98] transition flex items-center justify-center gap-1">
+                                <span>🔍 逻辑总检</span>
+                            </button>
+                            <button type="button" onclick="saveDailyEntry(true)" class="flex-1 py-3.5 rounded-2xl bg-sageDark text-white font-medium text-[15px] shadow-xs active:scale-[0.99] transition flex items-center justify-center gap-1.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                                <span>立即保存并同步</span>
+                            </button>
+                        </div>
+                        <button type="button" id="btn-bottom-delete-day" onclick="promptDeleteEntry(selectedDate)" class="hidden w-full py-2.5 rounded-xl bg-red-50/90 text-red-600 border border-red-200/80 text-[12.5px] font-medium active:scale-[0.99] transition flex items-center justify-center gap-1.5">
+                            <span>🗑️ 删除当日归档记录</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 2: 周总结 ==================== -->
+                <section id="tab-weekly" class="hidden px-4 pt-3 space-y-4">
+                    
+                    <div class="bg-card rounded-2xl p-3.5 border border-line/80 flex items-center justify-between">
+                        <button type="button" onclick="toggleDemoWeek(-1)" class="w-8 h-8 rounded-full bg-paper flex items-center justify-center text-ink active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <div class="text-center">
+                            <div id="week-title" class="text-[15px] font-bold text-ink">2026年 第51周</div>
+                            <p id="week-subtitle" class="text-[11px] text-muted mt-0.5">自动聚合本周每日主石头与行动策略</p>
+                        </div>
+                        <button type="button" onclick="toggleDemoWeek(1)" class="w-8 h-8 rounded-full bg-paper flex items-center justify-center text-ink active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between px-1">
+                            <h2 class="text-[13.5px] font-bold text-ink flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+                                <span>本周捞出的主石头与行动（自动汇总）</span>
+                            </h2>
+                            <span id="week-count-badge" class="text-[11px] text-terracotta bg-terracottaLight px-2 py-0.5 rounded-full font-medium">共 0 篇</span>
+                        </div>
+                        
+                        <div id="weekly-stones-timeline" class="space-y-3"></div>
+                    </div>
+
+                    <div class="bg-card rounded-2xl p-4 border border-line/80 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2 border-b border-line/70 pb-2.5">
+                            <div>
+                                <h3 class="text-[14px] font-bold text-ink">本周规律提炼（防自洽偏差）</h3>
+                                <p class="text-[10.5px] text-muted mt-0.5">AI 客观扫描本周全部七问后出初稿，你再微调定铁律</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="promptClearWeeklyReview()" class="px-2 py-1.5 rounded-xl bg-red-50 text-red-600 border border-red-200/80 text-[11px] font-medium active:scale-95 transition">
+                                    🗑️ 清空
+                                </button>
+                                <button type="button" id="btn-ai-weekly" onclick="generateWeeklyAIInsights()" class="px-2.5 py-1.5 rounded-xl bg-dustyBlueLight text-dustyBlueDark border border-dustyBlue/30 text-[11px] font-semibold active:scale-95 transition flex items-center gap-1">
+                                    <span>✨ AI 生成洞察</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[12.5px] font-semibold text-ink mb-1">1. 本周反复出现的“逃避借口 / 波纹”是什么？</label>
+                            <textarea id="week-q1" rows="2" oninput="autoResize(this); autoSaveWeekly()" placeholder="点击右上角「✨ AI 生成洞察」自动扫描本周高频免死金牌，或手动填写..." class="w-full rounded-xl bg-paper/75 p-2.5 text-[13px] text-ink placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-sage"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[12.5px] font-semibold text-ink mb-1">2. 哪些“无脑动作”在本周真实生效了？</label>
+                            <textarea id="week-q2" rows="2" oninput="autoResize(this); autoSaveWeekly()" placeholder="对比前后几天记录，审计哪些物理动作真帮你跨过了启动阻力..." class="w-full rounded-xl bg-paper/75 p-2.5 text-[13px] text-ink placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-sage"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[12.5px] font-semibold text-ink mb-1">3. 下周的核心调整铁律（只定一条）</label>
+                            <textarea id="week-q3" rows="2" oninput="autoResize(this); autoSaveWeekly()" placeholder="用一句话定下下周不可妥协的物理动作底线..." class="w-full rounded-xl bg-paper/75 p-2.5 text-[13px] text-ink placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-sage"></textarea>
+                        </div>
+
+                        <button type="button" onclick="saveWeeklyReview(true)" class="w-full py-3 rounded-xl bg-sageDark text-white text-[14px] font-medium active:scale-[0.99] transition">
+                            保存本周总结
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ==================== TAB 3: 月总结 ==================== -->
+                <section id="tab-monthly" class="hidden px-4 pt-3 space-y-4">
+                    
+                    <div class="bg-card rounded-2xl p-3.5 border border-line/80 flex items-center justify-between">
+                        <button type="button" onclick="toggleDemoMonth(-1)" class="w-8 h-8 rounded-full bg-paper flex items-center justify-center text-ink active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <div class="text-center">
+                            <div id="month-title" class="text-[16px] font-bold text-ink">2026年 12月</div>
+                            <p id="month-subtitle" class="text-[11px] text-muted mt-0.5">月度复盘轨迹与三大主石头提炼</p>
+                        </div>
+                        <button type="button" onclick="toggleDemoMonth(1)" class="w-8 h-8 rounded-full bg-paper flex items-center justify-center text-ink active:scale-95">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="bg-card rounded-2xl p-4 border border-terracotta/40 shadow-2xs space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-[14.5px] font-bold text-ink flex items-center gap-1.5">
+                                    <span>⛰️ 本月反复出现的三块大石头</span>
+                                </h3>
+                                <p class="text-[11px] text-muted mt-0.5">“一再出现的不是偶发情绪，而是推着你走的河底大石头”</p>
+                            </div>
+                            <button type="button" onclick="analyzeMonthlyTop3Stones()" id="btn-ai-top3" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-terracottaLight text-terracotta border border-terracotta/30 text-[11px] font-semibold active:scale-95 transition">
+                                ✨ AI 提炼归纳
+                            </button>
+                        </div>
+
+                        <div id="monthly-top3-container" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="bg-card rounded-2xl p-4 border border-line/80">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[13.5px] font-bold text-ink">复盘打卡日历</span>
+                            <span id="month-stats-label" class="text-[11px] text-sageDark font-medium">已打卡 0 天 · 点击绿色日期查看</span>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] text-muted mb-1.5">
+                            <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+                        </div>
+                        <div id="month-calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+                    </div>
+
+                    <!-- 本月定论石头库 + 永久备份管理 -->
+                    <div class="bg-card rounded-2xl p-4 border border-line/80 space-y-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h3 class="text-[14px] font-bold text-ink">本月定论石头库</h3>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button type="button" id="btn-clear-samples-monthly" onclick="promptClearSampleData()" class="hidden text-[11px] px-2 py-1 rounded-lg bg-red-50 text-red-600 border border-red-200/80 font-medium active:scale-95 transition">
+                                    🧹 清空示例
+                                </button>
+                                <button type="button" onclick="openBackupModal()" class="text-[11px] px-2.5 py-1 rounded-lg bg-dustyBlueLight text-dustyBlueDark border border-dustyBlue/30 font-semibold active:scale-95 transition">
+                                    💾 永久备份/恢复
+                                </button>
+                                <button type="button" onclick="exportAllMarkdown()" class="text-[11px] px-2.5 py-1 rounded-lg bg-sageLight text-sageDark font-medium flex items-center gap-1 active:scale-95 transition">
+                                    <span>📄 导出文本</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="relative">
+                            <input id="stone-search-input" type="text" oninput="renderMonthlyStones()" placeholder="搜索石头关键字（如：免死金牌、逃避、购物袋...）" class="w-full rounded-xl bg-paper pl-8 pr-3 py-2 text-[12.5px] text-ink placeholder:text-muted/65 focus:outline-none focus:ring-1 focus:ring-sage">
+                            <svg class="w-3.5 h-3.5 text-muted absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+                        </div>
+
+                        <div id="monthly-stones-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="bg-card rounded-2xl p-4 border border-line/80 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2 border-b border-line/70 pb-2.5">
+                            <div>
+                                <h3 class="text-[14px] font-bold text-ink">月度底层模式总结</h3>
+                                <p class="text-[10.5px] text-muted mt-0.5">穿透一整月的表面波纹，锁定核心恐惧与肌肉记忆</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="promptClearMonthlyReview()" class="px-2 py-1.5 rounded-xl bg-red-50 text-red-600 border border-red-200/80 text-[11px] font-medium active:scale-95 transition">
+                                    🗑️ 清空
+                                </button>
+                                <button type="button" id="btn-ai-monthly" onclick="generateMonthlyAIInsights()" class="px-2.5 py-1.5 rounded-xl bg-dustyBlueLight text-dustyBlueDark border border-dustyBlue/30 text-[11px] font-semibold active:scale-95 transition flex items-center gap-1">
+                                    <span>✨ AI 生成洞察</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[12.5px] font-semibold text-ink mb-1">1. 本月最核心的底层恐惧是什么？</label>
+                            <textarea id="month-q1" rows="2" oninput="autoResize(this); autoSaveMonthly()" placeholder="点击右上角「✨ AI 生成洞察」穿透全月借口锁定底层恐惧，或手动填写..." class="w-full rounded-xl bg-paper/75 p-2.5 text-[13px] text-ink placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-sage"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[12.5px] font-semibold text-ink mb-1">2. 本月抗内耗最成功的一次案例回顾</label>
+                            <textarea id="month-q2" rows="2" oninput="autoResize(this); autoSaveMonthly()" placeholder="记录一次你成功看破波纹、带伤上阵并完成任务的经历..." class="w-full rounded-xl bg-paper/75 p-2.5 text-[13px] text-ink placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-sage"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-[12.5px] font-semibold text-ink mb-1">3. 下月重点打磨的一个行为习惯</label>
+                            <textarea id="month-q3" rows="2" oninput="autoResize(this); autoSaveMonthly()" placeholder="下个月专注把哪一个无脑动作固化成肌肉记忆？" class="w-full rounded-xl bg-paper/75 p-2.5 text-[13px] text-ink placeholder:text-muted/60 focus:outline-none focus:ring-1 focus:ring-sage"></textarea>
+                        </div>
+
+                        <button type="button" onclick="saveMonthlyReview(true)" class="w-full py-3 rounded-xl bg-sageDark text-white text-[14px] font-medium active:scale-[0.99] transition">
+                            保存本月总结
+                        </button>
+                    </div>
+                </section>
+            </main>
+
+            <!-- 3. 底部三栏 TabBar -->
+            <nav class="shrink-0 h-[72px] bg-white/95 backdrop-blur-md border-t border-line px-4 pb-3 pt-1.5 flex items-center justify-around z-20">
+                <button type="button" onclick="switchTab('daily')" id="nav-daily" class="flex flex-col items-center justify-center gap-1 w-20 text-sageDark transition">
+                    <div class="w-7 h-7 rounded-xl bg-sageLight flex items-center justify-center" id="nav-icon-daily">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    </div>
+                    <span class="text-[11px] font-semibold">每日七问</span>
+                </button>
+
+                <button type="button" onclick="switchTab('weekly')" id="nav-weekly" class="flex flex-col items-center justify-center gap-1 w-20 text-muted transition">
+                    <div class="w-7 h-7 rounded-xl flex items-center justify-center" id="nav-icon-weekly">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+                    <span class="text-[11px] font-medium">周总结</span>
+                </button>
+
+                <button type="button" onclick="switchTab('monthly')" id="nav-monthly" class="flex flex-col items-center justify-center gap-1 w-20 text-muted transition">
+                    <div class="w-7 h-7 rounded-xl flex items-center justify-center" id="nav-icon-monthly">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    <span class="text-[11px] font-medium">月总结</span>
+                </button>
+            </nav>
+
+            <!-- 4. 轻提示 Toast 容器 -->
+            <div id="toast-container" class="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 z-50 w-max max-w-[320px]"></div>
+
+            <!-- 5. 模态弹窗 -->
+            <div id="detail-modal" class="hidden absolute inset-0 bg-ink/40 backdrop-blur-[2px] z-40 flex items-end justify-center">
+                <div class="w-full max-h-[85%] bg-paper rounded-t-3xl p-5 flex flex-col shadow-xl border-t border-line">
+                    <div class="flex items-center justify-between pb-3 border-b border-line">
+                        <div>
+                            <h4 id="modal-title" class="text-[16px] font-bold text-ink font-serif">详情</h4>
+                            <p id="modal-subtitle" class="text-[11px] text-muted">完整记录</p>
+                        </div>
+                        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-white border border-line flex items-center justify-center text-muted hover:text-ink">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                    <div id="modal-body" class="flex-1 overflow-y-auto no-scrollbar py-3 space-y-3 text-[13px] leading-relaxed"></div>
+                    <div id="modal-footer" class="pt-3 border-t border-line flex gap-2.5"></div>
+                </div>
+            </div>
+
+            <!-- 6. 自定义删除确认弹窗 -->
+            <div id="confirm-modal" class="hidden absolute inset-0 bg-ink/45 backdrop-blur-[2px] z-50 flex items-center justify-center p-5">
+                <div class="w-full max-w-[320px] bg-white rounded-2xl p-5 shadow-xl border border-line space-y-3.5 calib-panel-enter">
+                    <div class="flex items-center gap-2 text-red-600">
+                        <span class="w-7 h-7 rounded-full bg-red-50 flex items-center justify-center text-sm">🗑️</span>
+                        <h4 id="confirm-modal-title" class="text-[15px] font-bold text-ink">确认删除此日记录？</h4>
+                    </div>
+                    <p id="confirm-modal-desc" class="text-[12.5px] text-muted leading-relaxed">删除后将无法恢复，周总结与月总结中的关联数据也会同步移除。</p>
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-xl bg-paper text-[12.5px] text-muted font-medium hover:text-ink transition">取消</button>
+                        <button type="button" id="confirm-modal-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 text-white text-[12.5px] font-semibold shadow-2xs active:scale-95 transition">确认删除</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 1. 常量与初始演示数据 ====================
+        var STORAGE_KEY_DAILY = 'shishi_daily_entries_v3';
+        var STORAGE_KEY_WEEKLY = 'shishi_weekly_reviews_v3';
+        var STORAGE_KEY_MONTHLY = 'shishi_monthly_reviews_v3';
+        var STORAGE_KEY_SAMPLES_CLEARED = 'shishi_samples_cleared_v1';
+
+        function formatDateStr(dt) {
+            var y = dt.getFullYear();
+            var m = String(dt.getMonth() + 1).padStart(2, '0');
+            var d = String(dt.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + d;
+        }
+
+        function parseDateStr(dateStr) {
+            var parts = dateStr.split('-');
+            return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        }
+
+        function getTodayStr() {
+            return formatDateStr(new Date());
+        }
+
+        var SAMPLE_DATE_KEYS = ['2026-08-20', '2026-08-21', '2026-08-19', '2026-08-14', '2026-08-09'];
+
+        var QUESTIONS_META = [
+            {
+                id: 'q1',
+                num: '1',
+                title: '今天最起波澜的一件事是什么？',
+                tag: '第一层 · 事实',
+                ruleHint: '摄像机镜头原则：只写发生了什么，不许解释、评价、抒情',
+                placeholder: '像监控录像一样只写客观事实（如：整理家里时发现一年攒了整整一大堆超市购物袋）...',
+                highlight: false
+            },
+            {
+                id: 'q2',
+                num: '2',
+                title: '当时我的第一反应是什么？',
+                tag: '第二层 · 感受',
+                ruleHint: '拒绝正确答案原则：写那一秒最直接的感觉或冲动',
+                placeholder: '写当时最直接的感觉（如：惊讶于积累的力量、烦躁不想起、想逃），不是事后理性答案...',
+                highlight: false
+            },
+            {
+                id: 'q3',
+                num: '3',
+                title: '我其实想得到什么？',
+                tag: '第三层 · 贪婪',
+                ruleHint: '拒绝大词原则：不写尊严/幸福/意义，要写具体欲求',
+                placeholder: '顺着这股劲往前走，我到底想得到什么具体的舒适、确证或掌控感？',
+                highlight: false
+            },
+            {
+                id: 'q4',
+                num: '4',
+                title: '我其实害怕什么？',
+                tag: '第四层 · 恐惧',
+                ruleHint: '剥到最丑最小原则：写最丑、最小、最直接的那个怕',
+                placeholder: '剥开表面，写最丑、最小、最直接的那个怕（如：怕自己在重要习惯上也日积月累地荒废）...',
+                highlight: false
+            },
+            {
+                id: 'q5',
+                num: '5',
+                title: '我给自己找了什么理由？',
+                tag: '第五层 · 波纹',
+                ruleHint: '抓出“自洽话术”：若纯属客观观察顿悟，可写“无刻意借口”',
+                placeholder: '为了让自己舒服一点，编造了什么“合法免于内疚”的解释？（若无借口可直接写无）',
+                highlight: false
+            },
+            {
+                id: 'q6',
+                num: '6',
+                title: '今天捞出来的石头是什么？',
+                tag: '第六层 · 定论',
+                ruleHint: '唯一收敛原则：只写一句唯一主石头定论，不要写一堆',
+                placeholder: '今天的主石头是：（用一句话从一堆水面波纹落到唯一一块石头上）',
+                highlight: true
+            },
+            {
+                id: 'q7',
+                num: '7',
+                title: '如果明天遇到同样的事，我准备怎么选？',
+                tag: '第七层 · 行动',
+                ruleHint: '看破心法 + 10秒内可启动的物理无脑动作，拒绝空喊口号',
+                placeholder: '写下【看破心法】（识破波纹下的石头）与【无脑动作】（10秒内可启动的物理动作）...',
+                highlight: false,
+                hasQuickTags: true
+            }
+        ];
+
+        var DEFAULT_DAILY_DATA = {
+            '2026-08-20': {
+                q1: '今天睡了7个小时后醒来，还有数学学习任务没有完成。',
+                q2: '烦躁，不想起，就是想接着睡。',
+                q3: '我想得到不费脑子的肉体舒适感，躲在被窝里免于面对高难度的学习。',
+                q4: '我害怕一坐下来就发现自己学不会、学不进去，害怕直面高压备考带来的挫败感与无力感。',
+                q5: '强行暗示自己“昨晚没睡好、状态极差”，以此给当下的不想学习和赖床提供一个“合法且免于内疚”的免死金牌。',
+                q6: '今天的主石头是：用“没睡够”作为合法的免死金牌，来掩盖自己对繁重学习任务的畏缩与无能为力。',
+                q7: '看破心法：承认这不是困，这就是怕。允许自己今天状态稀烂“带伤上阵”，就当是给未来攒一条真实的抗内耗素材。\n无脑动作：剥夺大脑思考权。掀被子冲澡，按节奏吞下所有营养补剂，然后直接坐下，随便挑一个高数公式或英语长难句进行白纸复现。笔尖一动，恐惧就死。'
+            },
+            '2026-08-21': {
+                q1: '晚上没有执行既定的学习计划，去吃了鸡叉骨。',
+                q2: '放纵时的短暂放松，随后在咀嚼的时候产生一丝愧疚与空虚。',
+                q3: '想通过高热量食物带来的即时多巴胺，快速逃离一整天紧绷的备考压力，获取不劳而获的爽感。',
+                q4: '害怕哪怕今晚老老实实坐在书桌前，效率依然低下，害怕付出努力却看不到确定回报的焦虑。',
+                q5: '“学了一天太累了，犒劳一下自己不过分，吃完这顿明天一定加倍学回来。”',
+                q6: '今天的主石头是：用“即时口腹之欲的补偿”，来逃避晚间黄金时间段对高强度脑力消耗的畏难情绪。',
+                q7: '看破心法：想吃东西往往不是胃饿了，而是大脑在逃避困难。食物解决不了学习进度，只会带来血糖波动和更深的疲惫。\n无脑动作：晚上7点前把晚餐吃饱，书桌旁只放一杯温水。一旦冒出“想吃点什么”的念头，立刻打开计时器做 15 分钟最简单的错题抄写，先跨过启动阻力。'
+            }
+        };
+
+        var DEFAULT_WEEKLY_DATA = {};
+        var DEFAULT_MONTHLY_DATA = {};
+
+        var SAMPLE_FLAWED_DRAFT = {
+            q1: '今天早上闹钟响了之后，因为昨晚没睡好导致精神状态极差，整个人很崩溃，所以上午原定的两小时专业课完全没学进去，真觉得自己太废了。',
+            q2: '我觉得我当时应该冷静下来调整心态，告诉自己不能再这样拖延下去了。',
+            q3: '我其实想得到自律的人生、内心的平静，还有对学习的掌控感与尊严。',
+            q4: '我害怕自己不够优秀，害怕辜负这段时间的付出。',
+            q5: '今天确实是客观上睡眠不足，大脑运转不动，硬学也没有效率，休息一下是为了更好地出发。',
+            q6: '今天捞出来的石头是：我太懒了总是管不住自己，而且睡眠质量差影响了学习状态，需要提高自制力。',
+            q7: '明天我一定要早睡早起，克服拖延症，保持专注，严格执行学习计划！'
+        };
+
+        // ==================== 2. 状态管理与存储封装 ====================
+        var isSamplesCleared = false;
+        try {
+            isSamplesCleared = localStorage.getItem(STORAGE_KEY_SAMPLES_CLEARED) === 'true';
+        } catch (e) {
+            isSamplesCleared = false;
+        }
+
+        var dailyEntries = loadJsonStorage(STORAGE_KEY_DAILY, isSamplesCleared ? {} : DEFAULT_DAILY_DATA);
+        var weeklyReviews = loadJsonStorage(STORAGE_KEY_WEEKLY, DEFAULT_WEEKLY_DATA);
+        var monthlyReviews = loadJsonStorage(STORAGE_KEY_MONTHLY, DEFAULT_MONTHLY_DATA);
+
+        var selectedDate = getTodayStr();
+        var currentTab = 'daily';
+        var currentWeekOffset = 0;
+
+        var nowObj = new Date();
+        var currentMonthYear = nowObj.getFullYear();
+        var currentMonthNum = nowObj.getMonth() + 1;
+
+        var customTop3Cache = {};
+        var pendingConfirmAction = null;
+        var autoSaveTimer = null;
+
+        function setSaveIndicator(statusText, isSaving) {
+            var el = document.getElementById('autosave-indicator');
+            if (!el) return;
+            el.textContent = statusText;
+            if (isSaving) {
+                el.className = 'text-[10px] text-terracotta bg-terracottaLight px-1.5 py-0.5 rounded font-medium';
+            } else {
+                el.className = 'text-[10px] text-sageDark bg-sageLight/80 px-1.5 py-0.5 rounded font-medium';
+            }
+        }
+
+        function triggerAutoSaveDaily() {
+            setSaveIndicator('正在保存...', true);
+            if (autoSaveTimer) clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(function () {
+                saveDailyEntry(false);
+            }, 400);
+        }
+
+        function autoSaveWeekly() {
+            setSaveIndicator('正在保存...', true);
+            if (autoSaveTimer) clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(function () {
+                saveWeeklyReview(false);
+            }, 400);
+        }
+
+        function autoSaveMonthly() {
+            setSaveIndicator('正在保存...', true);
+            if (autoSaveTimer) clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(function () {
+                saveMonthlyReview(false);
+            }, 400);
+        }
+
+        function getWeekInfoByOffset(offset) {
+            var base = parseDateStr(getTodayStr());
+            var dayOfWeek = base.getDay();
+            var diffToMonday = dayOfWeek === 0 ? -6 : (1 - dayOfWeek);
+            var monday = new Date(base.getFullYear(), base.getMonth(), base.getDate() + diffToMonday + offset * 7);
+
+            var dates = [];
+            for (var i = 0; i < 7; i++) {
+                var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+                dates.push(formatDateStr(d));
+            }
+            var sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+
+            var tempDate = new Date(Date.UTC(monday.getFullYear(), monday.getMonth(), monday.getDate()));
+            var dayNum = tempDate.getUTCDay() || 7;
+            tempDate.setUTCDate(tempDate.getUTCDate() + 4 - dayNum);
+            var yearStart = new Date(Date.UTC(tempDate.getUTCFullYear(), 0, 1));
+            var weekNo = Math.ceil((((tempDate - yearStart) / 86400000) + 1) / 7);
+            var isoYear = tempDate.getUTCFullYear();
+
+            var rangeText = (monday.getMonth() + 1) + '.' + String(monday.getDate()).padStart(2, '0') +
+                            ' - ' +
+                            (sunday.getMonth() + 1) + '.' + String(sunday.getDate()).padStart(2, '0');
+
+            var sub = offset === 0 ? '本周实时记录 · 填写每日复盘后自动同步' :
+                      (offset < 0 ? '历史周档案 · 自动聚合本周定论与行动' : '未来周规划 · 支持提前预设下周铁律');
+
+            return {
+                key: isoYear + '-W' + String(weekNo).padStart(2, '0'),
+                title: isoYear + '年 第' + weekNo + '周 (' + rangeText + ')',
+                subtitle: sub,
+                dates: dates
+            };
+        }
+
+        function getCurrentMonthInfo() {
+            var key = currentMonthYear + '-' + String(currentMonthNum).padStart(2, '0');
+            var todayNow = new Date();
+            var isThisMonth = (currentMonthYear === todayNow.getFullYear() && currentMonthNum === (todayNow.getMonth() + 1));
+            return {
+                key: key,
+                year: currentMonthYear,
+                month: currentMonthNum,
+                title: currentMonthYear + '年 ' + currentMonthNum + '月',
+                subtitle: isThisMonth ? '本月实时档案 · 支持新建与同步查看' : '月度复盘轨迹与三大主石头提炼'
+            };
+        }
+
+        function loadJsonStorage(key, fallback) {
+            try {
+                var raw = localStorage.getItem(key);
+                if (raw === null) {
+                    localStorage.setItem(key, JSON.stringify(fallback));
+                    return JSON.parse(JSON.stringify(fallback));
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return JSON.parse(JSON.stringify(fallback));
+            }
+        }
+
+        function saveJsonStorage(key, data) {
+            try {
+                localStorage.setItem(key, JSON.stringify(data));
+                setSaveIndicator('已自动保存', false);
+                return true;
+            } catch (e) {
+                setSaveIndicator('存储受限(请导出备份)', true);
+                return false;
+            }
+        }
+
+        // ==================== 3. 页面初始化与 Tab 切换 ====================
+        function initApp() {
+            renderSevenQuestions();
+            selectDate(getTodayStr());
+            renderWeeklyTab();
+            renderMonthlyTab();
+
+            // 页面离开或隐藏前强制再刷一次存储
+            window.addEventListener('pagehide', function () {
+                saveDailyEntry(false);
+            });
+            document.addEventListener('visibilitychange', function () {
+                if (document.visibilityState === 'hidden') {
+                    saveDailyEntry(false);
+                }
+            });
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            var tabs = ['daily', 'weekly', 'monthly'];
+            for (var i = 0; i < tabs.length; i++) {
+                var t = tabs[i];
+                var sec = document.getElementById('tab-' + t);
+                var navBtn = document.getElementById('nav-' + t);
+                var navIcon = document.getElementById('nav-icon-' + t);
+                var labelSpan = navBtn.querySelector('span');
+
+                if (t === tabName) {
+                    sec.classList.remove('hidden');
+                    navBtn.classList.remove('text-muted');
+                    navBtn.classList.add('text-sageDark');
+                    navIcon.classList.add('bg-sageLight');
+                    labelSpan.classList.remove('font-medium');
+                    labelSpan.classList.add('font-semibold');
+                } else {
+                    sec.classList.add('hidden');
+                    navBtn.classList.remove('text-sageDark');
+                    navBtn.classList.add('text-muted');
+                    navIcon.classList.remove('bg-sageLight');
+                    labelSpan.classList.remove('font-semibold');
+                    labelSpan.classList.add('font-medium');
+                }
+            }
+
+            if (tabName === 'weekly') renderWeeklyTab();
+            if (tabName === 'monthly') renderMonthlyTab();
+            document.getElementById('main-scroll-area').scrollTop = 0;
+        }
+
+        // ==================== 4. TAB 1: 今日复盘 + AI 逐层校准引擎 ====================
+        function renderSevenQuestions() {
+            var container = document.getElementById('seven-questions-container');
+            var htmlParts = [];
+
+            for (var i = 0; i < QUESTIONS_META.length; i++) {
+                var q = QUESTIONS_META[i];
+                var cardStyle = q.highlight
+                    ? 'bg-terracottaLight/45 border-terracotta/50 shadow-2xs'
+                    : 'bg-card border-line/80';
+                var tagStyle = q.highlight
+                    ? 'bg-terracotta text-white'
+                    : 'bg-paper text-sageDark';
+
+                var quickTagsHtml = '';
+                if (q.hasQuickTags) {
+                    quickTagsHtml =
+                        '<div class="flex items-center gap-2 mt-2 pt-2 border-t border-line/50">' +
+                            '<span class="text-[11px] text-muted">快捷插入：</span>' +
+                            '<button type="button" onclick="insertTemplateTag(\'q7\', \'【看破心法】：\')" class="text-[11px] px-2 py-0.5 rounded-md bg-sageLight text-sageDark font-medium active:scale-95 transition">+ 看破心法</button>' +
+                            '<button type="button" onclick="insertTemplateTag(\'q7\', \'【无脑动作】：\')" class="text-[11px] px-2 py-0.5 rounded-md bg-terracottaLight text-terracotta font-medium active:scale-95 transition">+ 无脑动作</button>' +
+                        '</div>';
+                }
+
+                var cardHtml =
+                    '<div class="rounded-2xl p-3.5 border ' + cardStyle + ' transition-all">' +
+                        '<div class="flex items-start justify-between gap-2 mb-1">' +
+                            '<label for="input-' + q.id + '" class="text-[14px] font-bold text-ink leading-snug">' +
+                                q.num + '. ' + q.title +
+                            '</label>' +
+                            '<button type="button" id="calib-btn-' + q.id + '" onclick="calibrateQuestion(\'' + q.id + '\')" class="shrink-0 px-2.5 py-1 rounded-lg bg-dustyBlueLight text-dustyBlueDark border border-dustyBlue/30 text-[11px] font-semibold active:scale-95 transition flex items-center gap-1">' +
+                                '<span>✨ AI 校准</span>' +
+                            '</button>' +
+                        '</div>' +
+                        '<div class="flex items-center justify-between gap-2 mb-2">' +
+                            '<span class="text-[10.5px] text-muted">' + q.ruleHint + '</span>' +
+                            '<span class="shrink-0 text-[10.5px] px-1.5 py-0.5 rounded-md font-medium ' + tagStyle + '">' + q.tag + '</span>' +
+                        '</div>' +
+                        '<textarea id="input-' + q.id + '" rows="2" oninput="handleQuestionInput(this, \'' + q.id + '\', true)" placeholder="' + q.placeholder + '" class="w-full bg-transparent text-[14px] text-ink placeholder:text-muted/55 focus:outline-none"></textarea>' +
+                        '<div class="flex items-center justify-end mt-1">' +
+                            '<span id="count-' + q.id + '" class="text-[10px] text-muted/70">0 字</span>' +
+                        '</div>' +
+                        '<div id="calib-result-' + q.id + '" class="hidden mt-2.5 pt-2.5 border-t border-dustyBlue/20 calib-panel-enter"></div>' +
+                        quickTagsHtml +
+                    '</div>';
+
+                htmlParts.push(cardHtml);
+            }
+
+            container.innerHTML = htmlParts.join('');
+        }
+
+        function selectDate(dateStr) {
+            selectedDate = dateStr;
+            updateDateHeaderUI(dateStr);
+
+            var entry = dailyEntries[dateStr] || {};
+            for (var i = 0; i < QUESTIONS_META.length; i++) {
+                var q = QUESTIONS_META[i];
+                var ta = document.getElementById('input-' + q.id);
+                if (ta) {
+                    ta.value = entry[q.id] || '';
+                    handleQuestionInput(ta, q.id, false);
+                }
+                hideEl('calib-result-' + q.id);
+            }
+            hideEl('holistic-audit-box');
+        }
+
+        function shiftDate(deltaDays) {
+            var parts = selectedDate.split('-');
+            var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            dt.setDate(dt.getDate() + deltaDays);
+            var yyyy = dt.getFullYear();
+            var mm = String(dt.getMonth() + 1).padStart(2, '0');
+            var dd = String(dt.getDate()).padStart(2, '0');
+            selectDate(yyyy + '-' + mm + '-' + dd);
+        }
+
+        function updateDateHeaderUI(dateStr) {
+            var parts = dateStr.split('-');
+            var y = parseInt(parts[0], 10);
+            var m = parseInt(parts[1], 10);
+            var d = parseInt(parts[2], 10);
+            var dt = new Date(y, m - 1, d);
+            var weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+            document.getElementById('current-date-display').textContent = m + '.' + String(d).padStart(2, '0');
+            document.getElementById('current-date-sub').textContent = y + '年' + String(m).padStart(2, '0') + '月' + String(d).padStart(2, '0') + '日 · ' + weekDays[dt.getDay()];
+
+            var hasRecord = Boolean(dailyEntries[dateStr]);
+            var badge = document.getElementById('current-date-badge');
+            if (dateStr === getTodayStr()) {
+                badge.textContent = hasRecord ? '今天 · 已归档' : '今天';
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-sageLight text-sageDark font-medium';
+            } else if (hasRecord) {
+                badge.textContent = '已归档';
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-terracottaLight text-terracotta font-medium';
+            } else {
+                badge.textContent = '待记录';
+                badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-paper text-muted font-medium';
+            }
+
+            var archivedBar = document.getElementById('daily-archived-bar');
+            var bottomDelBtn = document.getElementById('btn-bottom-delete-day');
+            if (hasRecord) {
+                if (archivedBar) archivedBar.classList.remove('hidden');
+                if (bottomDelBtn) bottomDelBtn.classList.remove('hidden');
+            } else {
+                if (archivedBar) archivedBar.classList.add('hidden');
+                if (bottomDelBtn) bottomDelBtn.classList.add('hidden');
